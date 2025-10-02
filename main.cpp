@@ -28,15 +28,7 @@ public:
     // 2. LIVE CELL(N)=2 OR CELL(N)=3 = LIVE CELL
     // 3. DEAD CELL(N)=3 = LIVE CELL
     void setStatus(){
-        if (status==1){
-            if (N<2 || N>3){
-                status=0;
-            }
-            // no need to explicitly apply rule 2
-        }else{
-            if (N==3)
-                status=1;
-        }
+        status = (N == 3) || (status == 1 && N == 2);
     }
 };
 
@@ -178,44 +170,41 @@ public:
     }
 
     void print() {
-        // for (const auto& row : cell) {
-        //     for (auto& cell : row) {
-        //         if (cell =='.')
-        //         {
-        //             cout << BG_GREEN << "  "<<RESET;
-        //         } else if (cell=='#')
-        //         {
-        //             cout << BG_GREY << "  "<<RESET;
-                
-        //         }
-        //         else{
-        //             cout << cell << " ";
-    
-        //         }
-                
-        //     }
-        //     cout << endl;
-        // }
+        // buiil
 
         
-        for (size_t i = 0; i < height; i++){
-            for (size_t j = 0; j < width; j++){
-                if (cell[i][j].status==1){
-                    cout<<BG_GREEN<<" "<<RESET;
-                    
+        
+        std::cout<<BG_GREY;
+        for (size_t j = 0; j < this->width + 2; j++) {
+            std::cout<<"  ";
+        }
+        std::cout <<RESET<< std::endl;
+
+        // 2. Print the grid rows, each wrapped in '#' side borders
+        for (size_t i = 0; i < this->height; i++) {
+            std::cout <<BG_GREY<< "  " <<RESET; // Left border
+            for (size_t j = 0; j < this->width; j++) {
+                if (cell[i][j].status == 1) {
+                    // Using two spaces per cell for good spacing
+                    std::cout << BG_GREEN << "  " << RESET;
                 } else {
-                    // cout<<BG_GREY<<" "<<RESET;
-                    cout<<" ";
+                    std::cout << "  "; // Two spaces for a dead cell
                 }
             }
-            cout<<endl;
+            std::cout <<BG_GREY<< "  " <<RESET<< std::endl; // Right border and newline
         }
 
-        // Moves the cursor back up to the top of the maze to create an animation effect
-        // Note: This might not work on all terminals (e.g., Windows cmd prompt).
-        // A simpler alternative is system("cls") on Windows or system("clear") on Linux/macOS.
-        cout << "\033[" << this->height << "A";
-        cout << "\033[" << this->width * 2 << "D";
+        // 3. Print the bottom border using '#'
+        std::cout<<BG_GREY;
+        for (size_t j = 0; j < this->width + 2; j++) {
+            std::cout<<"  ";
+        }
+        std::cout <<RESET<< std::endl;
+
+        // 4. The cursor movement logic remains the same
+        // We still print 'height + 2' total lines.
+        std::cout << "\033[" << (this->height + 2) << "A\r" << std::flush;
+
         // this_thread::sleep_for(chrono::milliseconds(50)); // Pause to make it watchable
     }
 };
@@ -237,6 +226,9 @@ int main(){
 
     g.setBlinkerPattern(20,20);
     g.setGliderPattern(10,10);
+    
+    g.setGliderPattern(10,20);
+    g.setBlinkerPattern(20,30);
 
 
     // cout<<"defined grid"<<endl;
